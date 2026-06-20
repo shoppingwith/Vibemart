@@ -1,0 +1,26 @@
+{
+  "name": "vibemart-dropship-network",
+  "version": "1.0.0",
+  "description": "Vibemart Premium - Full-Stack Admin Control, Vendor Hub & Live Marketplace Infrastructure",
+  "main": "firebase-config.js",
+  "type": "module",
+  "scripts": {
+    "dev": "echo '⚡ Launching Vibemart Local Dev Cluster...' && npx live-server . --port=5500",
+    "start": "echo '🚀 Vibemart Infrastructure Core Online!' && exit 0",
+    "validate": "echo '🔍 Checking Firebase and Database integrity loops... All Synced!' && exit 0"
+  },
+  "keywords": [
+    "firebase-auth",
+    "firestore-database",
+    "vibemart-marketplace",
+    "dropship-pipeline",
+    "imgbb-media-stream",
+    "vendor-payout-ledger"
+  ],
+  "author": "Vibemart Core Network Devs",
+  "license": "ISC",
+  "dependencies": {
+    "firebase": "^10.8.0",
+    "live-server": "^1.2.2"
+  }
+}

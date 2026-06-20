@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vibemart - Secure Access Gateway</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: linear-gradient(135deg, #fff5fa 0%, #f3f7ff 100%); display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+        
+        .auth-card { background: #ffffff; width: 100%; max-width: 380px; padding: 35px 25px; border-radius: 20px; box-shadow: 0 10px 30px rgba(133,20,156,0.04); border: 1px solid rgba(240,240,240,0.8); text-align: center; }
+        
+        .brand-vector-container { display: flex; justify-content: center; margin-bottom: 12px; }
+        .logo-svg { width: 55px; height: 55px; animation: float 3s ease-in-out infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+        .auth-card h2 { font-size: 22px; font-weight: 800; color: #1a202c; margin-bottom: 4px; }
+        .auth-card p { font-size: 12px; color: #718096; margin-bottom: 25px; font-weight: 500; }
+
+        form input, form select { width: 100%; padding: 12px 16px; margin-bottom: 12px; border: 1px solid #e2e8f0; border-radius: 25px; font-size: 13px; outline: none; transition: 0.3s; background: #fafafa; -webkit-appearance: none; -moz-appearance: none; appearance: none; }
+        form select { background-image: url("data:image/svg+xml;utf8,<svg fill='%23718096' height='24' viewBox='0 0 24 24' width='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/><path d='M0 0h24v24H0z' fill='none'/></svg>"); background-repeat: no-repeat; background-position: right 14px center; cursor: pointer; }
+        form input:focus, form select:focus { border-color: #df208c; background: #fff; box-shadow: 0 4px 12px rgba(223,32,140,0.05); }
+
+        form button { width: 100%; padding: 12px; background: linear-gradient(135deg, #df208c, #85149c); color: white; border: none; border-radius: 25px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 12px rgba(133,20,156,0.15); margin-top: 5px; }
+        form button:hover { opacity: 0.95; transform: translateY(-1px); }
+
+        .separator { display: flex; align-items: center; text-align: center; margin: 20px 0; color: #a0aec0; font-size: 11px; font-weight: 600; letter-spacing: 0.5px; }
+        .separator::before, .separator::after { content: ''; flex: 1; border-bottom: 1px solid #edf2f7; }
+        .separator:not(:empty)::before { margin-right: 1em; }
+        .separator:not(:empty)::after { margin-left: 1em; }
+
+        .oauth-row { display: flex; flex-direction: column; gap: 10px; }
+        .oauth-btn { display: flex; align-items: center; justify-content: center; width: 100%; padding: 11px; border: 1px solid #e2e8f0; border-radius: 25px; background: white; font-size: 13px; font-weight: 600; color: #4a5568; cursor: pointer; transition: 0.2s; }
+        .oauth-btn img { width: 16px; margin-right: 8px; }
+        .oauth-btn.google:hover { background: #f7fafc; border-color: #cbd5e0; }
+
+        .switch-mode-text { text-align: center; margin-top: 20px; font-size: 12px; color: #718096; font-weight: 500; }
+        .switch-mode-text span { color: #df208c; cursor: pointer; font-weight: 700; margin-left: 3px; }
+        
+        .seller-pitch-box { width: 100%; max-width: 380px; margin-top: 15px; padding: 12px 20px; background: #ffffff; border-radius: 15px; border: 1px dashed #cbd5e0; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.01); }
+        .seller-pitch-text h4 { font-size: 12px; font-weight: 700; color: #2d3748; }
+        .seller-pitch-text p { font-size: 11px; color: #718096; margin-top: 1px; }
+        .seller-pwa-btn { background: #3182ce; color: white; border: none; padding: 6px 14px; border-radius: 20px; font-size: 11px; font-weight: 700; cursor: pointer; transition: 0.2s; text-decoration: none; display: inline-block; }
+        .seller-pwa-btn:hover { background: #2b6cb0; transform: scale(1.03); }
+
+        .hidden { display: none !important; }
+
+        #toastContainer { position: fixed; top: 20px; right: 20px; z-index: 10000; }
+        .custom-toast { display: flex; align-items: center; gap: 10px; background: #2d3748; color: white; padding: 12px 22px; border-radius: 30px; margin-bottom: 10px; box-shadow: 0 8px 20px rgba(0,0,0,0.15); transform: translateX(120%); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); font-size: 13px; font-weight: 600; }
+        .custom-toast.show { transform: translateX(0); }
+        .custom-toast.success { background: linear-gradient(135deg, #df208c, #85149c); border: 1px solid rgba(255,255,255,0.2); }
+        .custom-toast.error { background: #e53e3e; }
+    </style>
+</head>
+<body>
+
+    <div id="toastContainer"></div>
+
+    <div class="auth-card">
+        <div class="brand-vector-container">
+            <svg class="logo-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="logGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#df208c" />
+                        <stop offset="50%" stop-color="#85149c" />
+                        <stop offset="100%" stop-color="#007bff" />
+                    </linearGradient>
+                </defs>
+                <path d="M28,42 L92,42 L98,88 C98,94 93,98 87,98 L33,98 C27,98 22,94 22,88 Z" fill="url(#logGrad)" />
+                <path d="M15,62 L38,62 L46,45 L54,78 L63,52 L70,72 L77,62 L105,62" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M42,42 C42,22 78,22 78,42" fill="none" stroke="url(#logGrad)" stroke-width="6" stroke-linecap="round" />
+            </svg>
+        </div>
+        
+        <div id="login-form">
+            <h2>Welcome Back</h2>
+            <p>Enter your credentials to explore viral drops</p>
+            <form id="signInForm">
+                <input type="email" id="login-email" placeholder="Email Address" required>
+                <input type="password" id="login-password" placeholder="Password" required>
+                <button type="submit">Verify & Login</button>
+            </form>
+
+            <div class="separator">SECURE VIA INSTANT</div>
+
+            <div class="oauth-row">
+                <button class="oauth-btn google" id="google-login-btn" type="button">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="G Logo"> Continue with Google
+                </button>
+            </div>
+
+            <p class="switch-mode-text">New to the vibe? <span id="to-signup">Create Account</span></p>
+        </div>
+
+        <div id="signup-form" class="hidden">
+            <h2>Join Vibemart</h2>
+            <p>Sign up now to configure instant checkout feeds</p>
+            <form id="signUpForm">
+                <input type="text" id="signup-name" placeholder="Your Full Name" required>
+                <input type="email" id="signup-email" placeholder="Email Address" required>
+                <input type="password" id="signup-password" placeholder="Choose Password" required>
+                
+                <select id="signup-role" required>
+                    <option value="customer" selected>Join as Buyer (Customer)</option>
+                    <option value="seller">Join as Merchant (Seller)</option>
+                </select>
+                
+                <input type="text" id="signup-store-name" class="hidden" placeholder="Your Store / Brand Name">
+
+                <button type="submit">Initialize Account</button>
+            </form>
+
+            <div class="separator">SECURE VIA INSTANT</div>
+
+            <div class="oauth-row">
+                <button class="oauth-btn google" id="google-signup-btn" type="button">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="G Logo"> Register with Google
+                </button>
+            </div>
+
+            <p class="switch-mode-text">Already a member? <span id="to-login">Sign In</span></p>
+        </div>
+    </div>
+
+    <div class="seller-pitch-box" id="bottom-pitch">
+        <div class="seller-pitch-text">
+            <h4>Want to sell on Vibemart?</h4>
+            <p>Earn profits as a third-party supplier</p>
+        </div>
+        <button class="seller-pwa-btn" id="pitch-join-btn" type="button"><i class="fas fa-truck"></i> Join Hub</button>
+    </div>
+
+    <script type="module" src="app.js"></script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyA2dE4_lVAt5T0KVgws7jC7oxTxqyd29YE",
+          authDomain: "vibemart-27c11.firebaseapp.com",
+          projectId: "vibemart-27c11",
+          storageBucket: "vibemart-27c11.firebasestorage.app",
+          messagingSenderId: "699839908831",
+          appId: "1:699839908831:web:f9f731ab90ba5184ab926a",
+          measurementId: "G-LBCZW9QP6M"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Realtime session redirection lock matching precise permissions
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                try {
+                    const userDoc = await getDoc(doc(db, "users", user.uid));
+                    if (userDoc.exists()) {
+                        const userData = userDoc.data();
+                        if (userData.role === "admin") {
+                            window.location.href = "admin.html";
+                        } else if (userData.role === "seller") {
+                            window.location.href = "seller.html";
+                        } else {
+                            window.location.href = "index.html";
+                        }
+                    } else {
+                        window.location.href = "index.html";
+                    }
+                } catch (e) {
+                    window.location.href = "index.html";
+                }
+            }
+        });
+    </script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const toSignup = document.getElementById('to-signup');
+            const toLogin = document.getElementById('to-login');
+            const loginForm = document.getElementById('login-form');
+            const signupForm = document.getElementById('signup-form');
+            
+            const signupRole = document.getElementById('signup-role');
+            const storeNameInput = document.getElementById('signup-store-name');
+            const pitchJoinBtn = document.getElementById('pitch-join-btn');
+
+            if(toSignup && toLogin) {
+                toSignup.addEventListener('click', () => {
+                    loginForm.classList.add('hidden');
+                    signupForm.classList.remove('hidden');
+                });
+                toLogin.addEventListener('click', () => {
+                    signupForm.classList.add('hidden');
+                    loginForm.classList.remove('hidden');
+                });
+            }
+
+            // Direct Routing from bottom advertising card banner toggle
+            if(pitchJoinBtn) {
+                pitchJoinBtn.addEventListener('click', () => {
+                    loginForm.classList.add('hidden');
+                    signupForm.classList.remove('hidden');
+                    if(signupRole) {
+                        signupRole.value = "seller";
+                        storeNameInput.classList.remove('hidden');
+                        storeNameInput.setAttribute('required', 'true');
+                    }
+                });
+            }
+
+            // Real-time Event Switcher for Seller Registration Fields
+            if (signupRole && storeNameInput) {
+                signupRole.addEventListener('change', (e) => {
+                    if (e.target.value === 'seller') {
+                        storeNameInput.classList.remove('hidden');
+                        storeNameInput.setAttribute('required', 'true');
+                    } else {
+                        storeNameInput.classList.add('hidden');
+                        storeNameInput.removeAttribute('required');
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

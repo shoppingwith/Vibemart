@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Master Admin Control Center - Vibemart</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        
+        :root {
+            --bg-primary: #090d16;
+            --bg-secondary: #111827;
+            --bg-surface: #1f2937;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --accent-gradient: linear-gradient(135deg, #ec4899, #8b5cf6);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+        }
+
+        body { background: var(--bg-primary); color: var(--text-main); display: flex; flex-direction: column; min-height: 100vh; overflow-x: hidden; }
+
+        /* Top Mobile Header Navbar */
+        .top-navbar {
+            display: none;
+            background: var(--bg-secondary);
+            padding: 15px 20px;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1001;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .top-navbar h1 {
+            font-size: 18px;
+            font-weight: 800;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .nav-right-mobile { display: flex; align-items: center; gap: 15px; }
+        .mobile-home-btn { color: #ec4899; font-size: 20px; text-decoration: none; }
+        .menu-toggle-btn { background: none; border: none; font-size: 22px; color: #ec4899; cursor: pointer; }
+
+        /* Premium Command Sidebar Layout */
+        .sidebar { 
+            width: 290px; 
+            background: var(--bg-secondary); 
+            height: 100vh; 
+            position: sticky; 
+            top: 0; 
+            border-right: 1px solid var(--border-color); 
+            padding: 30px 20px; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between; 
+            z-index: 1000;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .logo-section h1 { 
+            font-size: 24px; 
+            font-weight: 800; 
+            background: var(--accent-gradient); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+            margin-bottom: 35px; 
+            text-align: center; 
+            letter-spacing: -0.5px;
+        }
+        .nav-menu { display: flex; flex-direction: column; gap: 10px; list-style: none; }
+        .nav-item { 
+            padding: 14px 18px; 
+            border-radius: 14px; 
+            color: var(--text-muted); 
+            text-decoration: none; 
+            font-weight: 600; 
+            font-size: 14px; 
+            display: flex; 
+            align-items: center; 
+            gap: 14px; 
+            cursor: pointer; 
+            transition: all 0.25s ease;
+            border: 1px solid transparent;
+        }
+        .nav-item:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+        .nav-item.active { 
+            background: linear-gradient(135deg, rgba(236, 72, 153, 0.15), rgba(139, 92, 246, 0.05)); 
+            color: #ec4899; 
+            border-color: rgba(236, 72, 153, 0.2);
+            box-shadow: inset 0 0 12px rgba(236, 72, 153, 0.05);
+        }
+        
+        .sidebar-bottom-btns { display: flex; flex-direction: column; gap: 8px; margin-top: auto; border-top: 1px solid var(--border-color); padding-top: 20px; }
+        .shop-btn { color: var(--success); border: none; background: none; font-weight: 600; text-align: left; padding: 12px 15px; cursor: pointer; display: flex; align-items: center; gap: 10px; font-size: 14px; text-decoration: none; transition: 0.2s; }
+        .shop-btn:hover { color: #34d399; transform: translateX(4px); }
+        .logout-btn { color: var(--danger); border: none; background: none; font-weight: 600; text-align: left; padding: 12px 15px; cursor: pointer; display: flex; align-items: center; gap: 10px; font-size: 14px; transition: 0.2s; }
+        .logout-btn:hover { color: #f87171; transform: translateX(4px); }
+
+        /* Dark Overlay for Mobile Sidebar */
+        .sidebar-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 999; backdrop-filter: blur(4px); }
+
+        /* Main Content Container */
+        .main-wrapper { display: flex; flex: 1; width: 100%; }
+        .main-content { flex: 1; padding: 40px; overflow-x: hidden; background: var(--bg-primary); }
+        .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; flex-wrap: wrap; gap: 20px; }
+        .header-bar h2 { font-size: 28px; font-weight: 700; color: var(--text-main); letter-spacing: -0.5px; }
+        .search-wrapper { position: relative; width: 340px; }
+        .search-wrapper input { width: 100%; padding: 14px 15px 14px 45px; border: 1px solid var(--border-color); border-radius: 16px; outline: none; font-size: 14px; background: var(--bg-secondary); color: var(--text-main); transition: all 0.3s; }
+        .search-wrapper input:focus { border-color: #ec4899; box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.15); background: var(--bg-surface); }
+        .search-wrapper i { position: absolute; left: 18px; top: 17px; color: var(--text-muted); }
+
+        /* Global Control Room Matrix Stats */
+        .admin-tab { display: none; animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        .admin-tab.active-tab { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .grid-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-bottom: 40px; }
+        .stat-card { background: var(--bg-secondary); padding: 24px; border-radius: 24px; border: 1px solid var(--border-color); display: flex; align-items: center; gap: 20px; transition: all 0.3s; position: relative; overflow: hidden; }
+        .stat-card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.15); box-shadow: 0 12px 30px rgba(0,0,0,0.4); }
+        .stat-icon { width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+        .stat-card h3 { font-size: 26px; font-weight: 700; color: var(--text-main); margin-top: 2px; }
+        
+        /* Premium Forms Layout */
+        .form-card { background: var(--bg-secondary); padding: 40px; border-radius: 28px; border: 1px solid var(--border-color); max-width: 700px; margin: 0 auto; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+        .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .form-group { margin-bottom: 24px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 14px 18px; border: 1px solid var(--border-color); border-radius: 14px; outline: none; font-size: 14px; background: var(--bg-primary); color: var(--text-main); transition: all 0.3s; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #ec4899; background: var(--bg-surface); box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.15); }
+        
+        /* Modern Drag & Drop File Loader UI */
+        .file-upload-wrapper { position: relative; border: 2px dashed var(--border-color); padding: 30px; border-radius: 16px; text-align: center; background: var(--bg-primary); cursor: pointer; transition: 0.3s; }
+        .file-upload-wrapper:hover { border-color: #ec4899; background: rgba(236, 72, 153, 0.02); }
+        .file-upload-wrapper input[type="file"] { position: absolute; left: 0; top: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+        .file-upload-wrapper i { font-size: 32px; color: var(--text-muted); margin-bottom: 10px; }
+        .image-preview-container { margin-top: 15px; display: none; text-align: center; }
+        .image-preview-container img { max-width: 140px; max-height: 140px; border-radius: 12px; border: 1px solid var(--border-color); object-fit: cover; }
+        
+        .submit-btn { width: 100%; padding: 16px; background: var(--accent-gradient); color: #fff; border: none; border-radius: 16px; font-weight: 700; font-size: 16px; cursor: pointer; box-shadow: 0 4px 20px rgba(236, 72, 153, 0.3); transition: all 0.3s; }
+        .submit-btn:hover { opacity: 0.95; transform: translateY(-2px); box-shadow: 0 8px 25px rgba(236, 72, 153, 0.45); }
+
+        /* Clean High Tech Table Architecture */
+        .table-container { background: var(--bg-secondary); border-radius: 24px; border: 1px solid var(--border-color); overflow-x: auto; margin-top: 20px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; min-width: 800px; }
+        th { background: rgba(255,255,255,0.02); padding: 18px 24px; font-weight: 700; color: var(--text-muted); border-bottom: 1px solid var(--border-color); text-transform: uppercase; font-size: 11px; letter-spacing: 1px; }
+        td { padding: 18px 24px; border-bottom: 1px solid var(--border-color); vertical-align: middle; color: var(--text-main); }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background-color: rgba(255, 255, 255, 0.01); }
+        .product-th-img { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; border: 1px solid var(--border-color); }
+        .table-store-title { font-weight: 700; color: var(--text-main); font-size: 15px; }
+        .table-subtext { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+
+        /* Dynamic Status Badges */
+        .badge { padding: 6px 14px; border-radius: 10px; font-size: 11px; font-weight: 700; text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px; letter-spacing: 0.5px; }
+        .badge.instock { background: rgba(16, 185, 129, 0.12); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.2); }
+        .badge.outstock { background: rgba(239, 68, 110, 0.12); color: #f87171; border: 1px solid rgba(239, 68, 110, 0.2); }
+        .badge.pending { background: rgba(245, 158, 11, 0.12); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.2); }
+        .badge.approved { background: rgba(59, 130, 246, 0.12); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.2); }
+        .badge.shipped { background: rgba(139, 92, 246, 0.12); color: #a78bfa; border: 1px solid rgba(139, 92, 246, 0.2); }
+        .badge.delivered { background: rgba(16, 185, 129, 0.12); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.2); }
+        .badge.cancelled { background: rgba(239, 68, 68, 0.12); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.2); }
+
+        /* Command Interface Action Gates */
+        .action-btn { padding: 10px 16px; border: 1px solid transparent; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; transition: all 0.2s; white-space: nowrap; margin-right: 6px; }
+        .approve-btn { background: rgba(16, 185, 129, 0.1); color: #34d399; border-color: rgba(16, 185, 129, 0.2); }
+        .approve-btn:hover { background: #10b981; color: #fff; transform: translateY(-2px); }
+        .public-btn { background: var(--accent-gradient); color: white; box-shadow: 0 4px 12px rgba(236,72,153,0.2); }
+        .public-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(236,72,153,0.35); }
+        .danger-btn { background: rgba(239, 68, 68, 0.1); color: #f87171; border-color: rgba(239, 68, 68, 0.2); }
+        .danger-btn:hover { background: #ef4444; color: #fff; }
+        .secondary-btn { background: rgba(255,255,255,0.05); color: var(--text-main); border-color: var(--border-color); }
+        .secondary-btn:hover { background: rgba(255,255,255,0.1); transform: translateY(-2px); }
+
+        #toastContainer { position: fixed; top: 30px; right: 30px; z-index: 10002; }
+        .custom-toast { background: var(--bg-surface); color: white; padding: 16px 28px; border-radius: 16px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 12px; border: 1px solid var(--border-color); box-shadow: 0 20px 40px rgba(0,0,0,0.4); transform: translateX(120%); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); margin-bottom: 12px; }
+        .custom-toast.show { transform: translateX(0); }
+        .custom-toast.success { border-left: 4px solid #ec4899; }
+        .custom-toast.error { border-left: 4px solid var(--danger); }
+
+        .status-select { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border-color); font-size: 13px; font-weight: 600; outline: none; background: var(--bg-primary); color: var(--text-main); cursor: pointer; }
+
+        /* Responsive Configuration Grid Layouts */
+        @media (max-width: 1200px) {
+            .grid-stats { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .top-navbar { display: flex; }
+            
+            .sidebar { 
+                position: fixed; 
+                top: 0; 
+                left: 0; 
+                transform: translateX(-100%); 
+                height: 100vh; 
+                background: var(--bg-secondary);
+                box-shadow: 10px 0 40px rgba(0,0,0,0.5); 
+            }
+            .sidebar.open { transform: translateX(0); }
+            .sidebar-overlay.open { display: block; }
+
+            .main-content { padding: 30px 20px; }
+            .grid-stats { grid-template-columns: 1fr; gap: 16px; }
+            .search-wrapper { width: 100%; }
+            .header-bar { flex-direction: column; align-items: flex-start; margin-bottom: 30px; }
+            .form-card { padding: 25px; }
+            .form-grid-2 { grid-template-columns: 1fr; gap: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toastContainer"></div>
+
+    <div class="top-navbar">
+        <h1>Vibemart HQ</h1>
+        <div class="nav-right-mobile">
+            <a href="index.html" class="mobile-home-btn" title="Back to Shop"><i class="fas fa-shopping-bag"></i></a>
+            <button class="menu-toggle-btn" onclick="toggleSidebarMenu()"><i class="fas fa-bars"></i></button>
+        </div>
+    </div>
+
+    <div class="sidebar-overlay" id="menuOverlay" onclick="toggleSidebarMenu()"></div>
+
+    <div class="main-wrapper">
+        <div class="sidebar" id="adminSidebar">
+            <div class="logo-section">
+                <h1>Vibemart Command</h1>
+                <ul class="nav-menu">
+                    <li class="nav-item active" onclick="switchTab('tab-inventory')"><i class="fas fa-boxes"></i> Master Inventory</li>
+                    <li class="nav-item" onclick="switchTab('tab-add-product')"><i class="fas fa-plus-circle"></i> Inject New Product</li>
+                    <li class="nav-item" onclick="switchTab('tab-orders-inbox')"><i class="fas fa-inbox"></i> Dispatch Control Room <span id="orders-badge-count" style="background:#ec4899; color:white; font-size:10px; padding:3px 8px; border-radius:8px; margin-left:auto; font-weight:700;">0</span></li>
+                    <li class="nav-item" onclick="switchTab('tab-sellers')"><i class="fas fa-store-alt"></i> Vendor Authorization</li>
+                    <li class="nav-item" onclick="switchTab('tab-seller-products')"><i class="fas fa-cloud-upload-alt"></i> Content Curation Gate</li>
+                </ul>
+            </div>
+            
+            <div class="sidebar-bottom-btns">
+                <a href="index.html" class="shop-btn"><i class="fas fa-arrow-left"></i> Launch Main Terminal</a>
+                <button id="admin-logout-btn" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Kill Command Session</button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="header-bar">
+                <h2 id="current-tab-title">Inventory Logs Matrix</h2>
+                <div class="search-wrapper">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="admin-global-search" placeholder="Filter node streams instantly..." onkeyup="filterGlobalTables()">
+                </div>
+            </div>
+
+            <div id="tab-inventory" class="admin-tab active-tab">
+                <div class="grid-stats">
+                    <div class="stat-card"><div class="stat-icon" style="background:rgba(236,72,153,0.1); color:#ec4899;"><i class="fas fa-cubes"></i></div><div><h3 id="stat-total-items">0</h3><p style="font-size:12px; color:var(--text-muted);">Total Injected SKUs</p></div></div>
+                    <div class="stat-card"><div class="stat-icon" style="background:rgba(16,185,129,0.1); color:#34d399;"><i class="fas fa-check-circle"></i></div><div><h3 id="stat-instock-items">0</h3><p style="font-size:12px; color:var(--text-muted);">Active Live Nodes</p></div></div>
+                    <div class="stat-card"><div class="stat-icon" style="background:rgba(239,68,68,0.1); color:#f87171;"><i class="fas fa-times-circle"></i></div><div><h3 id="stat-outstock-items">0</h3><p style="font-size:12px; color:var(--text-muted);">Depleted Warehouses</p></div></div>
+                    <div class="stat-card"><div class="stat-icon" style="background:rgba(139,92,246,0.1); color:#a78bfa;"><i class="fas fa-rupee-sign"></i></div><div><h3 id="stat-total-revenue">₹0</h3><p style="font-size:12px; color:var(--text-muted);">Gross Ecosystem GMV</p></div></div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr><th>Product Details</th><th>Category Mapping</th><th>Price Tag</th><th>Stock Status</th><th>Action Gates</th></tr>
+                        </thead>
+                        <tbody id="inventory-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="tab-add-product" class="admin-tab">
+                <div class="form-card">
+                    <form id="adminAddProductForm">
+                        <div class="form-group"><label>Product Title Identity</label><input type="text" id="prod-title" placeholder="e.g., Wireless Earphones Bass Pro" required></div>
+                        
+                        <div class="form-grid-2">
+                            <div class="form-group"><label>Core Category Engine</label>
+                                <select id="prod-main-category" required onchange="syncAdminSubCategories()">
+                                    <option value="" disabled selected>-- Select Main Category --</option>
+                                    <option value="tech">Tech Gadgets</option>
+                                    <option value="fashion">Fashion Wear</option>
+                                    <option value="home">Home Decor</option>
+                                    <option value="lifestyle">Lifestyle</option>
+                                    <option value="trending">Trending Finds</option>
+                                </select>
+                            </div>
+                            <div class="form-group"><label>Sub-Node Mapping Route</label>
+                                <select id="prod-sub-category" required>
+                                    <option value="all" selected>All Node / General</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-grid-2">
+                            <div class="form-group"><label>Price Architecture (₹)</label><input type="number" id="prod-price" placeholder="e.g., 999" required></div>
+                            <div class="form-group"><label>Initial Stock Unit Count</label><input type="number" id="prod-stock-qty" placeholder="e.g., 50" value="10" required></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Product Visual File Node</label>
+                            <div class="file-upload-wrapper">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p id="upload-status-text" style="font-size: 13px; color: var(--text-muted); font-weight: 500;">Click to Browse or Choose Image File</p>
+                                <input type="file" id="prod-image-file" accept="image/*" required>
+                            </div>
+                            <div class="image-preview-container" id="previewContainer">
+                                <img id="imgFormPreview" src="" alt="Selected Preview">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="submit-btn"><i class="fas fa-paper-plane"></i> Publish Direct to Catalog Matrix</button>
+                    </form>
+                </div>
+            </div>
+
+            <div id="tab-orders-inbox" class="admin-tab">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr><th>Order Tracking ID</th><th>Customer Passport</th><th>Items Cluster</th><th>Gross Value</th><th>Ecosystem Status</th><th>Communication</th></tr>
+                        </thead>
+                        <tbody id="orders-table-body">
+                            <tr><td colspan="6" style="text-align:center; padding:30px; color:var(--text-muted);"><i class="fas fa-spinner fa-spin"></i> Synchronizing live pipeline clusters...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="tab-sellers" class="admin-tab">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr><th>Store / Origin Profile</th><th>Telecom Matrix Link</th><th>Verification Node</th><th>Authorization Action Gates</th></tr>
+                        </thead>
+                        <tbody id="sellers-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="tab-seller-products" class="admin-tab">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr><th>Product Reference</th><th>Title & Vendor Core</th><th>Node Matrix</th><th>Price Tag</th><th>Verification Pipeline</th></tr>
+                        </thead>
+                        <tbody id="seller-products-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, collection, getDocs, doc, addDoc, updateDoc, deleteDoc, query, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyA2dE4_lVAt5T0KVgws7jC7oxTxqyd29YE",
+          authDomain: "vibemart-27c11.firebaseapp.com",
+          projectId: "vibemart-27c11",
+          storageBucket: "vibemart-27c11.firebasestorage.app",
+          messagingSenderId: "699839908831",
+          appId: "1:699839908831:web:f9f731ab90ba5184ab926a",
+          measurementId: "G-LBCZW9QP6M"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let globalEncodedImageString = ""; 
+
+        const subCategoriesMapping = {
+            tech: ["All Tech", "Gadgets", "Audio", "Accessories"],
+            fashion: ["All Fashion", "Mens Wear", "Womens Wear", "Kids Wear", "Footwear"],
+            home: ["All Home", "Lights", "Bedding", "Wall Art"],
+            lifestyle: ["All Lifestyle", "Fitness", "Travel", "Selfcare"],
+            trending: ["Trending Items"]
+        };
+
+        window.syncAdminSubCategories = function() {
+            const mainCat = document.getElementById('prod-main-category').value;
+            const subSelect = document.getElementById('prod-sub-category');
+            subSelect.innerHTML = '';
+            
+            if(subCategoriesMapping[mainCat]) {
+                subCategoriesMapping[mainCat].forEach(sub => {
+                    const opt = document.createElement('option');
+                    opt.value = sub.toLowerCase().trim();
+                    opt.innerText = sub;
+                    subSelect.appendChild(opt);
+                });
+            } else {
+                subSelect.innerHTML = '<option value="all">All Node / General</option>';
+            }
+        }
+
+        document.getElementById('prod-image-file').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if(file) {
+                document.getElementById('upload-status-text').innerText = `Selected: ${file.name}`;
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    globalEncodedImageString = event.target.result; 
+                    document.getElementById('imgFormPreview').src = globalEncodedImageString;
+                    document.getElementById('previewContainer').style.display = "block";
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        window.toggleSidebarMenu = function() {
+            document.getElementById('adminSidebar').classList.toggle('open');
+            document.getElementById('menuOverlay').classList.toggle('open');
+        }
+
+        function showAdminToast(msg, type = "success") {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `custom-toast ${type}`;
+            toast.innerHTML = `<i class="fas fa-shield-alt" style="color:#ec4899;"></i> <span>${msg}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 50);
+            setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 400); }, 3500);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+            if (!user) { window.location.href = "login.html"; }
+            else { loadMasterDashboardData(); }
+        });
+
+        window.switchTab = function(tabId) {
+            document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active-tab'));
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active-tab');
+            
+            const matchedItems = document.querySelectorAll(`.nav-item`);
+            matchedItems.forEach(item => {
+                if(item.getAttribute('onclick').includes(tabId)) { item.classList.add('active'); }
+            });
+            
+            const dynamicTitles = {
+                'tab-inventory': 'Inventory Clusters Matrix',
+                'tab-add-product': 'Inject Custom Data Node',
+                'tab-orders-inbox': 'Fulfillment Routing Engine',
+                'tab-sellers': 'Vendor Verification Gateway',
+                'tab-seller-products': 'Content Curation Matrix'
+            };
+            document.getElementById('current-tab-title').innerText = dynamicTitles[tabId];
+            if(window.innerWidth <= 768) { toggleSidebarMenu(); }
+        }
+
+        async function loadMasterDashboardData() {
+            try {
+                const productsSnap = await getDocs(collection(db, "products"));
+                const invBody = document.getElementById('inventory-table-body');
+                invBody.innerHTML = '';
+                
+                let totalItems = 0, instock = 0, outstock = 0, totalRevValue = 0;
+
+                productsSnap.forEach(d => {
+                    const prod = d.data();
+                    totalItems++;
+                    const stockStatus = prod.stock !== undefined ? prod.stock : true; 
+                    if(stockStatus) instock++; else outstock++;
+                    const pricing = Number(prod.price) || 0;
+                    totalRevValue += (pricing * (prod.stockCount || 10));
+
+                    invBody.innerHTML += `
+                        <tr data-table-context="inventory">
+                            <td>
+                                <div style="display:flex; align-items:center; gap:14px;">
+                                    <img class="product-th-img" src="${prod.imageUrl || 'https://via.placeholder.com/150'}">
+                                    <div><span class="table-store-title search-target-title">${prod.title}</span><br><span class="table-subtext">SKU-${d.id.substring(0,8).toUpperCase()}</span></div>
+                                </div>
+                            </td>
+                            <td><span style="text-transform: capitalize;" class="badge approved">${prod.category ? prod.category.replace("-", " ") : 'General'}</span></td>
+                            <td style="font-weight:700; color:var(--text-main);">₹${pricing.toLocaleString('en-IN')}</td>
+                            <td><span class="badge ${stockStatus ? 'instock' : 'outstock'}"><i class="fas ${stockStatus ? 'fa-check-circle' : 'fa-exclamation-triangle'}"></i> ${stockStatus ? 'Live System' : 'Depleted'}</span></td>
+                            <td>
+                                <button class="action-btn secondary-btn" onclick="toggleStockGate('${d.id}', ${stockStatus})" title="Toggle Stock"><i class="fas fa-sync-alt"></i></button>
+                                <button class="action-btn danger-btn" onclick="deleteCatalogProduct('${d.id}')" title="Delete Product"><i class="fas fa-trash-alt"></i></button>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                document.getElementById('stat-total-items').innerText = totalItems;
+                document.getElementById('stat-instock-items').innerText = instock;
+                document.getElementById('stat-outstock-items').innerText = outstock;
+                document.getElementById('stat-total-revenue').innerText = "₹" + totalRevValue.toLocaleString('en-IN');
+
+                const ordersBody = document.getElementById('orders-table-body');
+                ordersBody.innerHTML = '';
+                try {
+                    const ordersSnap = await getDocs(collection(db, "orders"));
+                    let pendingCount = 0;
+                    
+                    if(ordersSnap.empty) {
+                        ordersBody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:30px; color:var(--text-muted);">No operational sequences located in database pipelines.</td></tr>`;
+                    } else {
+                        ordersSnap.forEach(oDoc => {
+                            const order = oDoc.data();
+                            const status = order.status || 'pending';
+                            if(status === 'pending') pendingCount++;
+                            
+                            let itemsLineHtml = '';
+                            if(order.items && Array.isArray(order.items)) {
+                                order.items.forEach(itm => { itemsLineHtml += `<div style="font-size:12px; font-weight:500;">• ${itm.title} (x${itm.quantity || 1})</div>`; });
+                            } else { itemsLineHtml = `<div style="font-size:12px; color:var(--text-muted);">${order.productTitle || 'Custom Drop Item'}</div>`; }
+
+                            const orderDate = order.createdAt ? new Date(order.createdAt.seconds * 1000).toLocaleDateString() : 'Recent';
+
+                            ordersBody.innerHTML += `
+                                <tr data-table-context="orders">
+                                    <td style="font-weight:600; color:#ec4899;">#TRK-${oDoc.id.substring(0,8).toUpperCase()}<br><span style="font-size:11px; color:var(--text-muted); font-weight:400;">${orderDate}</span></td>
+                                    <td><span class="table-store-title search-target-title">${order.customerName || 'Guest Terminal'}</span><br><span class="table-subtext"><i class="fas fa-phone"></i> ${order.customerPhone || 'N/A'}</span></td>
+                                    <td>${itemsLineHtml}</td>
+                                    <td style="font-weight:700; color:#ec4899;">₹${Number(order.totalAmount || order.price || 0).toLocaleString('en-IN')}</td>
+                                    <td>
+                                        <select class="status-select" onchange="updateDeliveryState('${oDoc.id}', this.value)">
+                                            <option value="pending" ${status === 'pending' ? 'selected' : ''}>Pending</option>
+                                            <option value="shipped" ${status === 'shipped' ? 'selected' : ''}>Shipped</option>
+                                            <option value="delivered" ${status === 'delivered' ? 'selected' : ''}>Delivered</option>
+                                            <option value="cancelled" ${status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <button class="action-btn approve-btn" onclick="dispatchOrderNotification('${oDoc.id}', '${order.customerPhone}', '${order.customerName}', '${status}')"><i class="fab fa-whatsapp"></i> Dispatch</button>
+                                    </td>
+                                </tr>
+                            `;
+                        });
+                    }
+                    document.getElementById('orders-badge-count').innerText = pendingCount;
+                } catch(errOrder) {
+                    ordersBody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:30px; color:var(--danger);">Failed to pull live orders cluster.</td></tr>`;
+                }
+
+                const sellersSnap = await getDocs(collection(db, "sellers"));
+                const sellersBody = document.getElementById('sellers-table-body');
+                sellersBody.innerHTML = '';
+
+                sellersSnap.forEach(docItem => {
+                    const seller = docItem.data();
+                    const statusStr = seller.status || 'pending';
+                    
+                    let actionButtonHTML = statusStr === 'pending' 
+                        ? `<button class="action-btn approve-btn" onclick="approveSellerNode('${docItem.id}', '${seller.storeName || 'Partner'}', '${seller.phone || ''}')"><i class="fas fa-check-circle"></i> Grant Clearance</button>`
+                        : `<span style="color:#34d399; font-weight:700; font-size:13px;"><i class="fas fa-check-double"></i> Certified Node</span>`;
+
+                    sellersBody.innerHTML += `
+                        <tr data-table-context="sellers">
+                            <td><span class="table-store-title search-target-title">${seller.storeName || 'Unnamed Hub'}</span><br><span class="table-subtext"><i class="fas fa-user"></i> Core Root: ${seller.ownerName || 'N/A'}</span></td>
+                            <td><a href="tel:${seller.phone}" style="color:#ec4899; text-decoration:none; font-weight:600;"><i class="fas fa-phone-alt"></i> ${seller.phone || 'No Link'}</a></td>
+                            <td><span class="badge ${statusStr}">${statusStr}</span></td>
+                            <td>${actionButtonHTML}</td>
+                        </tr>
+                    `;
+                });
+
+                const qProducts = query(collection(db, "products"), where("isApprovedByAdmin", "==", false));
+                const sellerProductsSnap = await getDocs(qProducts);
+                const sellerProdBody = document.getElementById('seller-products-table-body');
+                sellerProdBody.innerHTML = '';
+
+                if(sellerProductsSnap.empty) {
+                    sellerProdBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:40px; font-weight:500;"><i class="fas fa-folder-open" style="font-size:24px; margin-bottom:10px; display:block;"></i> All operational assets authorized. Queue empty.</td></tr>`;
+                }
+
+                sellerProductsSnap.forEach(pDoc => {
+                    const pData = pDoc.data();
+                    sellerProdBody.innerHTML += `
+                        <tr data-table-context="curations">
+                            <td><img class="product-th-img" src="${pData.imageUrl || 'https://via.placeholder.com/150'}"></td>
+                            <td><span class="table-store-title search-target-title">${pData.title}</span><br><span class="table-subtext" style="color:#ec4899; font-weight:600;">Node Node: ${pData.sellerId ? pData.sellerId.substring(0,6).toUpperCase() : 'Direct'}</span></td>
+                            <td><span class="badge approved">${pData.category ? pData.category.replace("-", " ") : 'General'}</span></td>
+                            <td style="font-weight:700;">₹${Number(pData.price).toLocaleString('en-IN')}</td>
+                            <td><button class="action-btn public-btn" onclick="publicizeSellerProduct('${pDoc.id}')"><i class="fas fa-globe"></i> Broadcast Asset</button></td>
+                        </tr>
+                    `;
+                });
+
+            } catch (err) {
+                console.error(err);
+                showAdminToast("Error compiling dashboard matrix configurations", "error");
+            }
+        }
+
+        window.filterGlobalTables = function() {
+            const input = document.getElementById('admin-global-search').value.toLowerCase();
+            const rows = document.querySelectorAll('table tbody tr');
+            rows.forEach(row => {
+                const titleNode = row.querySelector('.search-target-title');
+                if(titleNode) {
+                    row.style.display = titleNode.innerText.toLowerCase().includes(input) ? '' : 'none';
+                }
+            });
+        }
+
+        document.getElementById('adminAddProductForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const title = document.getElementById('prod-title').value;
+            const mainCategory = document.getElementById('prod-main-category').value;
+            const subCategory = document.getElementById('prod-sub-category').value;
+            const price = Number(document.getElementById('prod-price').value);
+            const stockQty = Number(document.getElementById('prod-stock-qty').value);
+
+            if(!globalEncodedImageString) {
+                showAdminToast("Please configure an encryption sequence image node!", "error");
+                return;
+            }
+
+            try {
+                await addDoc(collection(db, "products"), {
+                    title,
+                    category: mainCategory,
+                    subCategory: subCategory,
+                    price,
+                    imageUrl: globalEncodedImageString, 
+                    stock: stockQty > 0 ? true : false,
+                    stockCount: stockQty,
+                    isApprovedByAdmin: true,
+                    createdAt: new Date()
+                });
+
+                showAdminToast("🎉 Asset securely injected into live routing catalog!");
+                document.getElementById('adminAddProductForm').reset();
+                document.getElementById('previewContainer').style.display = "none";
+                document.getElementById('upload-status-text').innerText = "Click to Browse or Choose Image File";
+                globalEncodedImageString = ""; 
+                
+                loadMasterDashboardData();
+                switchTab('tab-inventory');
+            } catch (err) {
+                showAdminToast("Database node write operation lock failure", "error");
+            }
+        });
+
+        window.toggleStockGate = async function(id, currentStatus) {
+            try {
+                await updateDoc(doc(db, "products", id), { stock: !currentStatus });
+                showAdminToast("Asset system visibility toggled successfully!");
+                loadMasterDashboardData();
+            } catch(e) { showAdminToast("Failed to switch status sequence", "error"); }
+        }
+
+        window.deleteCatalogProduct = async function(id) {
+            if(confirm("Confirm irreversible deletion sequence from live clusters?")) {
+                try {
+                    await deleteDoc(doc(db, "products", id));
+                    showAdminToast("Asset successfully purged from database streams.");
+                    loadMasterDashboardData();
+                } catch(e) { showAdminToast("Purge transaction loop error", "error"); }
+            }
+        }
+
+        window.updateDeliveryState = async function(id, nextState) {
+            try {
+                await updateDoc(doc(db, "orders", id), { status: nextState });
+                showAdminToast(`Order vector status re-routed to: ${nextState.toUpperCase()}`);
+                loadMasterDashboardData();
+            } catch(e) { showAdminToast("Failed to lock status rewrite", "error"); }
+        }
+
+        window.dispatchOrderNotification = function(orderId, phone, name, status) {
+            if(!phone || phone === 'N/A') { showAdminToast("Telecom link signature unassigned for this record", "error"); return; }
+            
+            let msgStr = `Hi *${name}*,\n\n`;
+            if(status === 'pending') {
+                msgStr += `Your order *#${orderId.substring(0,8).toUpperCase()}* at Vibemart is currently being compiled & sorted for packaging! 📦`;
+            } else if(status === 'shipped') {
+                msgStr += `Great news! Your order *#${orderId.substring(0,8).toUpperCase()}* has been successfully loaded into global logistics pipelines. Tracking code updates will route shortly! 🚀`;
+            } else if(status === 'delivered') {
+                msgStr += `Delivered! 🎉 Your package under tracking node *#${orderId.substring(0,8).toUpperCase()}* was accepted securely. Thank you for voting and shopping with Vibemart! ✨`;
+            } else {
+                msgStr += `Update notice for reference *#${orderId.substring(0,8).toUpperCase()}*. Your purchase assignment current routing is under evaluation status: ${status.toUpperCase()}.`;
+            }
+            
+            const sanitizedPhone = phone.replace(/[^0-9]/g, "");
+            const finalPhone = sanitizedPhone.length === 10 ? `91${sanitizedPhone}` : sanitizedPhone;
+            window.open(`https://wa.me/${finalPhone}?text=${encodeURIComponent(msgStr)}`, '_blank');
+        }
+
+        window.approveSellerNode = async function(docId, storeName, phone) {
+            try {
+                const sellerRef = doc(db, "sellers", docId);
+                await updateDoc(sellerRef, { status: "approved" });
+
+                showAdminToast(`Merchant "${storeName}" cleared! Initiating broadcast array...`);
+                
+                const messageText = encodeURIComponent(
+                    `🏪 *VIBEMART VENDOR INFRASTRUCTURE LOGS* 🏪\n\n` +
+                    `Hello Team *${storeName}*,\n` +
+                    `Your authorization signature has been *GRANTED* by the Global System Core Terminal Matrix! ✅\n\n` +
+                    `🚀 Your secure supplier administration terminal is now fully decoupled and active. You are cleared to stream products live!\n\n` +
+                    `Ecosystem initialization sequence complete. Let's capture the wave! 🛍️`
+                );
+
+                const finalPhone = phone.replace(/[^0-9]/g, "");
+                const sanitizedPhone = finalPhone.startsWith("91") ? finalPhone : `91${finalPhone}`;
+                const waURL = `https://wa.me/${sanitizedPhone}?text=${messageText}`;
+
+                loadMasterDashboardData();
+                setTimeout(() => { window.open(waURL, '_blank'); }, 1200);
+            } catch (error) {
+                showAdminToast("Rejection logging infrastructure authorization sequence", "error");
+            }
+        }
+
+        window.publicizeSellerProduct = async function(prodId) {
+            try {
+                const prodRef = doc(db, "products", prodId);
+                await updateDoc(prodRef, { isApprovedByAdmin: true });
+                showAdminToast("🌍 Asset permission verified. Product synchronized globally!");
+                loadMasterDashboardData();
+            } catch (err) {
+                showAdminToast("Error compiling system authorization configurations", "error");
+            }
+        }
+
+        document.getElementById('admin-logout-btn').addEventListener('click', () => {
+            signOut(auth).then(() => { window.location.href = "login.html"; });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vibemart - Supplier Hub Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #df208c;
+            --primary-dark: #85149c;
+            --slate-50: #f8fafc;
+            --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0;
+            --slate-700: #334155;
+            --slate-900: #0f172a;
+            --radius-xl: 20px;
+            --radius-lg: 14px;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background: #fafafa; color: var(--slate-700); padding-bottom: 60px; -webkit-font-smoothing: antialiased; }
+        
+        /* Premium Floating Navigation */
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 16px 40px; background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(12px); color: white;
+            position: sticky; top: 0; z-index: 1000; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .brand-name { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 12px; letter-spacing: -0.5px;}
+        .brand-name i { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 22px; }
+
+        .nav-controls { display: flex; align-items: center; gap: 14px; }
+        .nav-btn {
+            display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: var(--radius-lg);
+            font-size: 13px; font-weight: 600; text-decoration: none; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid transparent; cursor: pointer;
+        }
+        .back-shop-btn { background: rgba(255, 255, 255, 0.06); color: #f1f5f9; border-color: rgba(255, 255, 255, 0.1); }
+        .back-shop-btn:hover { background: #fff; color: var(--slate-900); transform: translateY(-2px); }
+
+        .my-account-btn { background: rgba(0, 135, 103, 0.1); color: #00b084; border-color: rgba(0, 135, 103, 0.2); }
+        .seller-out-btn { background: rgba(239, 68, 68, 0.1); color: #f87171; border-color: rgba(239, 68, 68, 0.15); }
+        .seller-out-btn:hover { background: #ef4444; color: #fff; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2); }
+
+        .container { padding: 40px 24px; max-width: 1300px; margin: 0 auto; }
+
+        /* Smooth Authentication Cards UI */
+        .auth-card { max-width: 460px; margin: 40px auto; background: white; border: 1px solid var(--slate-200); border-radius: var(--radius-xl); padding: 45px 35px; box-shadow: var(--shadow-md); animation: cardFade 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes cardFade { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .auth-card h2 { font-size: 24px; font-weight: 800; margin-bottom: 8px; color: var(--slate-900); text-align: center; letter-spacing: -0.5px; }
+        .auth-card p { font-size: 13px; color: #64748b; text-align: center; margin-bottom: 32px; }
+        
+        .form-group { margin-bottom: 24px; }
+        .form-group label { display: block; margin-bottom: 8px; font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.75px; }
+        .form-control { width: 100%; padding: 12px 16px; border: 1px solid #cbd5e1; border-radius: var(--radius-lg); outline: none; font-size: 14px; background: var(--slate-50); color: var(--slate-900); transition: all 0.2s; font-weight: 500; }
+        .form-control:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px rgba(223,32,140,0.1); }
+        
+        .action-btn { width: 100%; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; border: none; padding: 14px; border-radius: var(--radius-lg); font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 10px; box-shadow: 0 4px 20px rgba(223,32,140,0.25); transition: all 0.25s; }
+        .action-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(223,32,140,0.35); }
+        
+        .google-btn { width: 100%; background: #ffffff; color: #475569; border: 1px solid #e2e8f0; padding: 12px; border-radius: var(--radius-lg); font-weight: 600; font-size: 13px; cursor: pointer; margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 10px; transition: all 0.2s; }
+        .google-btn:hover { background: var(--slate-50); border-color: #cbd5e1; transform: translateY(-1px); }
+        .google-btn i { font-size: 15px; color: #ea4335; }
+        
+        .separator { display: flex; align-items: center; text-align: center; margin: 24px 0; color: #94a3b8; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+        .separator::before, .separator::after { content: ''; flex: 1; border-bottom: 1px solid var(--slate-200); }
+
+        .toggle-form-text { text-align: center; font-size: 13px; margin-top: 20px; color: #475569; cursor: pointer; font-weight: 500; }
+        .toggle-form-text span { color: var(--primary); font-weight: 700; }
+
+        /* UNIQUE STYLE PENDING SCREEN */
+        .pending-card {
+            max-width: 550px; margin: 60px auto; background: linear-gradient(145deg, #ffffff, #f8fafc);
+            border: 2px dashed #f59e0b; border-radius: var(--radius-xl); padding: 50px 40px;
+            box-shadow: 0 20px 40px rgba(245, 158, 11, 0.08); text-align: center;
+            animation: pulseBorder 2s infinite alternate;
+        }
+        @keyframes pulseBorder {
+            from { border-color: #f59e0b; box-shadow: 0 10px 30px rgba(245, 158, 11, 0.05); }
+            to { border-color: #d97706; box-shadow: 0 20px 40px rgba(245, 158, 11, 0.15); transform: translateY(-2px); }
+        }
+        .pending-glow-icon {
+            width: 80px; height: 80px; background: rgba(245, 158, 11, 0.1); color: #d97706;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 36px; margin: 0 auto 24px auto; position: relative;
+        }
+        .pending-glow-icon::after {
+            content: ''; position: absolute; width: 100%; height: 100%;
+            border: 2px solid #f59e0b; border-radius: 50%;
+            animation: ripple 1.5s infinite ease-out; opacity: 0.5;
+        }
+        @keyframes ripple { to { transform: scale(1.4); opacity: 0; } }
+
+        /* Dashboard Redesign Panel */
+        .seller-dashboard { display: none; animation: cardFade 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        .welcome-strip { background: white; border: 1px solid var(--slate-200); padding: 28px 35px; border-radius: var(--radius-xl); margin-bottom: 30px; border-left: 6px solid var(--primary); box-shadow: var(--shadow-sm); }
+        
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 35px; }
+        .stat-card { background: white; padding: 26px; border-radius: var(--radius-xl); border: 1px solid var(--slate-200); box-shadow: var(--shadow-sm); position: relative; overflow: hidden; }
+        .stat-card p { font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 700; letter-spacing: 0.75px; }
+        .stat-card h3 { font-size: 28px; font-weight: 800; color: var(--slate-900); margin-top: 8px; letter-spacing: -0.5px; }
+
+        .grid-layout { display: grid; grid-template-columns: 1fr; gap: 30px; }
+        @media(min-width: 992px) { .grid-layout { grid-template-columns: 420px 1fr; } }
+
+        .panel-box { background: white; border: 1px solid var(--slate-200); border-radius: var(--radius-xl); padding: 30px; box-shadow: var(--shadow-sm); height: fit-content; }
+        .panel-box h3 { font-size: 16px; font-weight: 800; margin-bottom: 25px; color: var(--slate-900); display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--slate-100); padding-bottom: 16px; letter-spacing: -0.3px; }
+        
+        .custom-upload-container { border: 2px dashed #cbd5e1; background: var(--slate-50); border-radius: var(--radius-lg); padding: 25px 20px; text-align: center; position: relative; cursor: pointer; transition: all 0.2s ease; }
+        .custom-upload-container:hover { border-color: var(--primary); background: rgba(223,32,140,0.02); }
+        .custom-upload-container input[type="file"] { opacity: 0; position: absolute; left: 0; top: 0; width: 100%; height: 100%; cursor: pointer; }
+        .img-live-preview { margin-top: 15px; display: none; width: 90px; height: 90px; object-fit: cover; border-radius: var(--radius-lg); border: 1px solid var(--slate-200); margin-left: auto; margin-right: auto; box-shadow: var(--shadow-sm); }
+
+        .table-responsive { width: 100%; overflow-x: auto; background: white; border-radius: var(--radius-lg); border: 1px solid var(--slate-200); }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; min-width: 650px; }
+        th { background: var(--slate-50); padding: 16px 20px; font-size: 11px; color: #475569; border-bottom: 1px solid var(--slate-200); text-transform: uppercase; letter-spacing: 0.75px; font-weight: 700; }
+        td { padding: 18px 20px; border-bottom: 1px solid var(--slate-100); vertical-align: middle; color: var(--slate-700); font-weight: 500; }
+        td img { width: 48px; height: 48px; object-fit: cover; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.06); border: 1px solid var(--slate-200); }
+
+        .cat-badge { background: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; display: inline-block; letter-spacing: 0.25px; }
+        .status-badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; display: inline-block; }
+        .status-pending { background: #fef3c7; color: #d97706; }
+        .status-approved { background: #dcfce7; color: #16a34a; }
+        .no-data { text-align: center; color: #94a3b8; padding: 60px 10px; font-weight: 600; font-size: 14px; }
+        
+        .hidden { display: none !important; }
+        #toastContainer { position: fixed; top: 24px; right: 24px; z-index: 10002; }
+        .custom-toast { background: var(--slate-900); color: white; padding: 14px 24px; border-radius: 50px; font-size: 13px; font-weight: 600; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15); margin-top: 10px; display: flex; align-items: center; gap: 10px; border: 1px solid rgba(255,255,255,0.05); animation: toastIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes toastIn { from { transform: translateY(-20px) scale(0.9); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div id="toastContainer"></div>
+
+    <header>
+        <div class="brand-name"><i class="fas fa-bolt"></i> Vibemart Supplier Hub</div>
+        <div class="nav-controls">
+            <a href="index.html" class="nav-btn back-shop-btn"><i class="fas fa-shopping-bag"></i> <span>Back to Shop</span></a>
+            <div id="seller-profile-badge" class="nav-btn my-account-btn hidden">
+                <i class="fas fa-store"></i> <span id="nav-store-name">Loading...</span>
+            </div>
+            <button id="seller-logout-btn" class="nav-btn seller-out-btn hidden">
+                <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+            </button>
+        </div>
+    </header>
+
+    <div id="seller-status-gateway" class="container hidden">
+        <div class="pending-card">
+            <div class="pending-glow-icon">
+                <i class="fas fa-shield-halved fa-spin-pulse"></i>
+            </div>
+            <h2 style="font-size: 24px; color: #1e293b; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 12px;">Verification Pipeline Active</h2>
+            <p style="font-size: 14px; color: #64748b; line-height: 1.7; font-weight: 500; margin-bottom: 25px;">
+                Bhai, aapki request **Vibemart Core Admin** pipeline mein verification ke liye hold par hai. System safety checks complete hote hi aapka advanced vendor access instantly trigger ho jayega!
+            </p>
+            <button class="action-btn" style="background: #f59e0b; box-shadow:0 4px 20px rgba(245,158,11,0.25);" onclick="triggerUniquePendingMsg()">
+                <i class="fas fa-satellite-dish"></i> Check Status Synchronizer
+            </button>
+        </div>
+    </div>
+
+    <div id="seller-auth-gateway" class="container">
+        <div id="seller-login-box" class="auth-card">
+            <h2>Welcome Back, Supplier</h2>
+            <p>Log in to manage your inventory catalog</p>
+            <form id="sellerLoginForm">
+                <div class="form-group">
+                    <label>Registered Email Address</label>
+                    <input type="email" id="s-login-email" class="form-control" placeholder="supplier@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Secure Password</label>
+                    <input type="password" id="s-login-password" class="form-control" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="action-btn">Verify Account</button>
+                <div class="separator">OR</div>
+                <button type="button" class="google-btn vendor-google-auth-btn">
+                    <i class="fab fa-google"></i> Continue with Google
+                </button>
+                <div class="toggle-form-text" onclick="toggleAuthBoxes(false)">Naye vendor ho? <span>Apply for Shop Activation</span></div>
+            </form>
+        </div>
+
+        <div id="seller-register-box" class="auth-card hidden">
+            <h2>Supplier Registration</h2>
+            <p>Start selling across our viral dropshipping ecosystem</p>
+            <form id="sellerRegisterForm">
+                <div class="form-group">
+                    <label>Store Name / Brand Entity</label>
+                    <input type="text" id="s-reg-store" class="form-control" placeholder="e.g., Apex Electronics" required>
+                </div>
+                <div class="form-group">
+                    <label>Contact Phone Number</label>
+                    <input type="text" id="s-reg-phone" class="form-control" placeholder="e.g., 9876543210" required>
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="s-reg-email" class="form-control" placeholder="business@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Account Password</label>
+                    <input type="password" id="s-reg-password" class="form-control" placeholder="Create strong password" required>
+                </div>
+                <button type="submit" class="action-btn">Submit Application</button>
+                <div class="separator">OR</div>
+                <button type="button" class="google-btn vendor-google-auth-btn">
+                    <i class="fab fa-google"></i> Continue with Google
+                </button>
+                <div class="toggle-form-text" onclick="toggleAuthBoxes(true)">Already registered? <span>Supplier Login</span></div>
+            </form>
+        </div>
+    </div>
+
+    <div id="seller-dashboard-gateway" class="container seller-dashboard">
+        <div class="welcome-strip">
+            <h2 style="font-size: 18px; font-weight: 800;">Welcome, <span id="lbl-store-name" style="color:var(--primary);">Shop Owner</span>!</h2>
+            <p style="font-size: 13px; color: #64748b; margin-top: 2px;">Track your live product metrics, earnings ledger and manage active inventory units.</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card" style="border-left: 4px solid #2563eb;">
+                <p>Pending Earnings</p>
+                <h3 id="lbl-pending-payout" style="color: #1d4ed8;">₹0</h3>
+            </div>
+            <div class="stat-card" style="border-left: 4px solid #16a34a;">
+                <p>Successfully Settled</p>
+                <h3 id="lbl-settled-payout" style="color: #15803d;">₹0</h3>
+            </div>
+            <div class="stat-card" style="border-left: 4px solid var(--primary);">
+                <p>Listed Assets</p>
+                <h3 id="lbl-total-items" style="color: var(--primary);">0</h3>
+            </div>
+        </div>
+
+        <div class="grid-layout">
+            <div class="panel-box">
+                <h3><i class="fas fa-plus-circle" style="color: var(--primary);"></i> List New Asset</h3>
+                <form id="sellerAddProductForm">
+                    <div class="form-group">
+                        <label>Product Title</label>
+                        <input type="text" id="v-title" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Your Selling Price (₹)</label>
+                        <input type="number" id="v-price" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Category Node Location</label>
+                        <select id="v-category" class="form-control" required>
+                            <option value="mens-tshirts">Men's T-Shirts & Shirts</option>
+                            <option value="tech-audio">Earphones & Speakers</option>
+                            <option value="lifestyle-decor">Home Showpieces & Lamps</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Stock Quantity Available</label>
+                        <input type="number" id="v-stock" class="form-control" value="50" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Product Description</label>
+                        <textarea id="v-desc" class="form-control" style="height: 80px; resize: none;" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Media Asset Image</label>
+                        <div class="custom-upload-container">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p id="file-label-text" style="font-size:12px; color:#64748b;">Choose local photo asset file</p>
+                            <input type="file" id="v-image" accept="image/*" required>
+                        </div>
+                        <img id="livePreviewImg" class="img-live-preview" src="" alt="preview">
+                    </div>
+                    <button type="submit" class="action-btn"><i class="fas fa-cloud-upload"></i> Upload to Vibemart</button>
+                </form>
+            </div>
+
+            <div class="panel-box">
+                <h3><i class="fas fa-boxes" style="color: var(--primary-dark);"></i> Your Live Shop Inventory</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>Product Details</th>
+                                <th>Category Node</th>
+                                <th>Price Tag</th>
+                                <th>Approval Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vendor-products-table">
+                            <tr><td colspan="5" class="no-data">Syncing your secure shop nodes...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleAuthBoxes(showLogin) {
+            if(showLogin) {
+                document.getElementById('seller-login-box').classList.remove('hidden');
+                document.getElementById('seller-register-box').classList.add('hidden');
+            } else {
+                document.getElementById('seller-login-box').classList.add('hidden');
+                document.getElementById('seller-register-box').classList.remove('hidden');
+            }
+        }
+
+        // UNIQUE STYLISH MSG GENERATOR FOR PENDING STATE BUTTONS
+        function triggerUniquePendingMsg() {
+            const messages = [
+                "📡 Ping Sent! System response: 'Bhai thoda sabar, admin data packets verify kar rahe hain.' ⏳",
+                "🔐 Security Node Status: 'Pending'. Live API stream configuration block hai abhi.",
+                "⚡ Sync Request Received! Core database update queue mein chal raha hai aapka store profile.",
+                "💎 Vibemart Security Node: Aapki registration requests safely queue me active hai! 😊"
+            ];
+            const randomMsg = messages[Math.floor(Math.random() * messages.length)];
+            
+            // Trigger customized dynamic toast notifications
+            const container = document.getElementById('toastContainer');
+            if(container) {
+                const toast = document.createElement('div');
+                toast.className = `custom-toast`;
+                toast.style.borderLeft = `4px solid #f59e0b`;
+                toast.innerHTML = `<i class="fas fa-satellite" style="color:#f59e0b"></i> <span style="font-weight:600">${randomMsg}</span>`;
+                container.appendChild(toast);
+                setTimeout(() => { toast.remove(); }, 4000);
+            }
+        }
+
+        document.getElementById('v-image').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if(file) {
+                document.getElementById('file-label-text').innerText = file.name;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.getElementById('livePreviewImg');
+                    img.src = e.target.result;
+                    img.style.display = "block";
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+    </script>
+    
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { 
+            getAuth, 
+            createUserWithEmailAndPassword, 
+            signInWithEmailAndPassword,
+            GoogleAuthProvider,
+            signInWithPopup,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { 
+            getFirestore, 
+            doc, 
+            setDoc, 
+            collection, 
+            addDoc,
+            onSnapshot,
+            query, 
+            where,
+            getDoc
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyA2dE4_lVAt5T0KVgws7jC7oxTxqyd29YE",
+          authDomain: "vibemart-27c11.firebaseapp.com",
+          projectId: "vibemart-27c11",
+          storageBucket: "vibemart-27c11.firebasestorage.app",
+          messagingSenderId: "699839908831",
+          appId: "1:699839908831:web:f9f731ab90ba5184ab926a",
+          measurementId: "G-LBCZW9QP6M"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const googleProvider = new GoogleAuthProvider();
+
+        function showToast(message, type = "info") {
+            const container = document.getElementById('toastContainer');
+            if(!container) return;
+            const toast = document.createElement('div');
+            toast.className = `custom-toast`;
+            
+            let color = "#3b82f6";
+            if(type === 'success') color = "#22c55e";
+            if(type === 'error') color = "#ef4444";
+            toast.style.borderLeft = `4px solid ${color}`;
+
+            toast.innerHTML = `<i class="fas fa-info-circle" style="color:${color}"></i> <span style="font-weight:600">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.remove(); }, 3500);
+        }
+
+        const authGateway = document.getElementById('seller-auth-gateway');
+        const statusGateway = document.getElementById('seller-status-gateway');
+        const dashboardGateway = document.getElementById('seller-dashboard-gateway');
+        const logoutBtn = document.getElementById('seller-logout-btn');
+        const profileBadge = document.getElementById('seller-profile-badge');
+        const navStoreName = document.getElementById('nav-store-name');
+
+        // REGISTER HANDLER
+        document.getElementById('sellerRegisterForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const storeName = document.getElementById('s-reg-store').value;
+            const phone = document.getElementById('s-reg-phone').value;
+            const email = document.getElementById('s-reg-email').value;
+            const password = document.getElementById('s-reg-password').value;
+
+            try {
+                const cred = await createUserWithEmailAndPassword(auth, email, password);
+                await initializeSellerProfile(cred.user.uid, storeName, phone, email);
+                showToast("Application submitted successfully! Awaiting review.", "success");
+            } catch (err) {
+                showToast(err.message, "error");
+            }
+        });
+
+        // LOGIN HANDLER
+        document.getElementById('sellerLoginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('s-login-email').value;
+            const password = document.getElementById('s-login-password').value;
+
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                showToast("Identity routing verified!", "success");
+            } catch (err) {
+                showToast(err.message, "error");
+            }
+        });
+
+        // GOOGLE SIGN IN
+        document.querySelectorAll('.vendor-google-auth-btn').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                e.preventDefault();
+                try {
+                    const res = await signInWithPopup(auth, googleProvider);
+                    const sellerDoc = await getDoc(doc(db, "sellers", res.user.uid));
+                    
+                    if (!sellerDoc.exists()) {
+                        const storeName = prompt("Enter your Store Name / Brand Entity:", res.user.displayName + " Shop");
+                        const phone = prompt("Enter your Contact Phone Number:", "");
+                        
+                        if (!storeName) {
+                            showToast("Store Name is mandatory to proceed.", "error");
+                            await signOut(auth);
+                            return;
+                        }
+                        await initializeSellerProfile(res.user.uid, storeName, phone || "Not Provided", res.user.email);
+                        showToast("Google node registered! Status: Pending review.", "success");
+                    } else {
+                        showToast("Identity routing verified via Google!", "success");
+                    }
+                } catch (err) {
+                    showToast(err.message, "error");
+                }
+            });
+        });
+
+        async function initializeSellerProfile(uid, storeName, phone, email) {
+            await setDoc(doc(db, "sellers", uid), {
+                storeName,
+                phone,
+                email,
+                status: "pending", 
+                pendingCommission: 0,
+                paidCommission: 0,
+                createdAt: new Date()
+            });
+            await setDoc(doc(db, "users", uid), {
+                uid: uid,
+                name: storeName,
+                email: email,
+                role: "seller"
+            }, { merge: true });
+        }
+
+        logoutBtn.addEventListener('click', () => {
+            signOut(auth).then(() => { window.location.reload(); });
+        });
+
+        // 🔥 STATE WATCHER WITH SECURE REAL-TIME PIPELINE INTERACTION
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                // Realtime listen for changes so it unlocks immediately when admin approves
+                onSnapshot(doc(db, "sellers", user.uid), (docSnap) => {
+                    if (docSnap.exists()) {
+                        const sellerData = docSnap.data();
+                        
+                        authGateway.classList.add('hidden');
+                        logoutBtn.classList.remove('hidden');
+                        profileBadge.classList.remove('hidden');
+                        navStoreName.innerText = sellerData.storeName;
+                        
+                        if (sellerData.status === "pending") {
+                            statusGateway.classList.remove('hidden');
+                            dashboardGateway.classList.add('hidden');
+                        } else if (sellerData.status === "approved") {
+                            statusGateway.classList.add('hidden');
+                            dashboardGateway.classList.remove('hidden');
+                            setupDashboard(user.uid, sellerData);
+                        }
+                    } else {
+                        showToast("Redirecting to storefront dashboard context...", "info");
+                        setTimeout(() => { window.location.href = "index.html"; }, 1500);
+                    }
+                });
+
+                // 🔥 REAL-TIME INBOX NOTIFICATIONS PIPELINE
+                const notificationsQuery = query(
+                    collection(db, "notifications"), 
+                    where("recipientUid", "==", user.uid),
+                    where("isRead", "==", false)
+                );
+                onSnapshot(notificationsQuery, (snapshot) => {
+                    snapshot.docChanges().forEach((change) => {
+                        if (change.type === "added") {
+                            const notifData = change.doc.data();
+                            showToast(`🔔 ${notifData.title || 'Notification'}: ${notifData.message}`, "success");
+                        }
+                    });
+                });
+
+            } else {
+                authGateway.classList.remove('hidden');
+                statusGateway.classList.add('hidden');
+                dashboardGateway.classList.add('hidden');
+                logoutBtn.classList.add('hidden');
+                profileBadge.classList.add('hidden');
+            }
+        });
+
+        function setupDashboard(sellerUid, sellerData) {
+            document.getElementById('lbl-store-name').innerText = sellerData.storeName;
+            document.getElementById('lbl-pending-payout').innerText = "₹" + (sellerData.pendingCommission || 0).toLocaleString('en-IN');
+            document.getElementById('lbl-settled-payout').innerText = "₹" + (sellerData.paidCommission || 0).toLocaleString('en-IN');
+
+            const q = query(collection(db, "products"), where("sellerUid", "==", sellerUid));
+            onSnapshot(q, (snapshot) => {
+                const tableBody = document.getElementById('vendor-products-table');
+                tableBody.innerHTML = '';
+                document.getElementById('lbl-total-items').innerText = snapshot.size;
+
+                if (snapshot.empty) {
+                    tableBody.innerHTML = `<tr><td colspan="5" class="no-data"><i class="fas fa-folder-open"></i> No products listed yet.</td></tr>`;
+                    return;
+                }
+
+                snapshot.forEach((docSnap) => {
+                    const prod = docSnap.data();
+                    const statusBadge = prod.isApprovedByAdmin 
+                        ? `<span class="status-badge status-approved">Live / Approved</span>`
+                        : `<span class="status-badge status-pending">Pending Admin Review</span>`;
+
+                    tableBody.innerHTML += `
+                        <tr>
+                            <td><img src="${prod.imageUrl || 'https://via.placeholder.com/150'}"></td>
+                            <td><strong>${prod.title}</strong><br><small style="color:#64748b">${prod.description ? prod.description.substring(0,30) : ''}...</small></td>
+                            <td><span class="cat-badge">${prod.category ? prod.category.replace("-", " ") : 'General'}</span></td>
+                            <td style="font-weight:700; color:var(--slate-900);">₹${prod.price}</td>
+                            <td>${statusBadge}</td>
+                        </tr>
+                    `;
+                });
+            });
+        }
+
+        // DATA FILE ATTACHMENT STREAM
+        document.getElementById('sellerAddProductForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const user = auth.currentUser;
+            if(!user) return;
+
+            const title = document.getElementById('v-title').value;
+            const price = Number(document.getElementById('v-price').value);
+            const category = document.getElementById('v-category').value;
+            const stockQty = Number(document.getElementById('v-stock').value);
+            const description = document.getElementById('v-desc').value;
+            const imgFile = document.getElementById('v-image').files[0];
+
+            try {
+                showToast("Uploading image to media server...", "info");
+                const formData = new FormData();
+                formData.append("image", imgFile);
+                
+                const res = await fetch("https://api.imgbb.com/1/upload?key=639aa842e060c291cb227393f895ff9e", {
+                    method: "POST",
+                    body: formData
+                });
+                const imgData = await res.json();
+                
+                if (imgData.success) {
+                    const sellerDoc = await getDoc(doc(db, "sellers", user.uid));
+                    const storeName = sellerDoc.data().storeName;
+
+                    await addDoc(collection(db, "products"), {
+                        title, price, category, stockQty,
+                        stock: stockQty > 0 ? true : false,
+                        description, imageUrl: imgData.data.url,
+                        sellerUid: user.uid, sellerName: storeName,
+                        isApprovedByAdmin: false, // Updated to false: Admin review required before live publishing
+                        createdAt: new Date()
+                    });
+
+                    showToast("Product submitted for review!", "success");
+                    document.getElementById('sellerAddProductForm').reset();
+                    document.getElementById('livePreviewImg').style.display = "none";
+                    document.getElementById('file-label-text').innerText = "Choose local photo asset file";
+                }
+            } catch (err) {
+                showToast(err.message, "error");
+            }
+        });
+    </script>
+</body>
+</html>

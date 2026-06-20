@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Vibemart</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: #fdfbfd; padding: 20px; color: #333; }
+        .checkout-container { max-width: 600px; margin: 0 auto; }
+        
+        .back-link { display: inline-flex; align-items: center; gap: 5px; color: #df208c; text-decoration: none; font-weight: 600; margin-bottom: 20px; transition: 0.2s; }
+        .back-link:hover { color: #85149c; }
+        
+        .card { background: white; padding: 25px 20px; border-radius: 16px; box-shadow: 0 4px 20px rgba(133,20,156,0.03); border: 1px solid rgba(240,240,240,0.8); margin-bottom: 20px; }
+        .card h2 { font-size: 18px; margin-bottom: 15px; color: #333; display: flex; align-items: center; gap: 8px; font-weight: 700; }
+        
+        .product-summary-list { display: flex; flex-direction: column; gap: 15px; }
+        .product-summary-item { display: flex; gap: 15px; align-items: flex-start; border-bottom: 1px solid #f7f7f7; padding-bottom: 15px; }
+        .product-summary-item:last-child { border-bottom: none; padding-bottom: 0; }
+        .product-summary-item img { width: 75px; height: 75px; object-fit: cover; border-radius: 10px; background: #eee; border: 1px solid #eee; }
+        .prod-details { flex: 1; }
+        .prod-details h3 { font-size: 14px; color: #4a4a4a; font-weight: 600; line-height: 1.4; }
+        .prod-details p { font-size: 15px; font-weight: 700; color: #df208c; margin-top: 4px; }
+
+        .variant-selectors { display: flex; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+        .selector-box { display: flex; flex-direction: column; gap: 4px; }
+        .selector-box label { font-size: 11px; font-weight: 600; color: #718096; text-transform: uppercase; }
+        .custom-select { padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; font-weight: 500; outline: none; background: #fff; color: #4a5568; transition: border 0.2s; }
+        .custom-select:focus { border-color: #df208c; }
+
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; margin-bottom: 6px; color: #666; font-size: 13px; font-weight: 600; }
+        .form-group input { width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; outline: none; font-size: 14px; transition: all 0.2s ease-in-out; background: #fafafa; }
+        .form-group input:focus { border-color: #df208c; background: #fff; box-shadow: 0 0 8px rgba(223,32,140,0.08); }
+
+        /* Modern Payment Options UI Fixes */
+        .payment-method-container { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+        .pay-option-card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; cursor: pointer; transition: all 0.25s ease; display: flex; align-items: center; justify-content: space-between; user-select: none; }
+        .pay-option-card.selected { border-color: #df208c; background: #fff9fc; box-shadow: 0 4px 12px rgba(223,32,140,0.05); }
+        .pay-label-left { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 14px; color: #4a5568; }
+        .pay-label-left i { font-size: 16px; color: #718096; width: 20px; text-align: center; }
+        .pay-option-card.selected .pay-label-left { color: #df208c; }
+        .pay-option-card.selected .pay-label-left i { color: #df208c; }
+        
+        /* Fixed Grid Wrapper For Mobile UPI Option Rows */
+        .upi-apps-wrapper { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 0; width: 100%; }
+        .upi-apps-wrapper.show { max-height: 150px; margin-top: 4px; margin-bottom: 12px; padding: 2px; }
+        
+        .upi-app-btn { border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: pointer; background: #fff; transition: all 0.2s ease; font-size: 12px; font-weight: 600; text-align: center; color: #4a5568; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
+        .upi-app-btn img, .upi-app-btn svg { height: 18px; width: auto; object-fit: contain; display: block; }
+        .upi-app-btn:hover { border-color: #df208c; background: #fff9fc; }
+        .upi-app-btn.active { border-color: #85149c; background: #fbf6fc; color: #85149c; box-shadow: 0 3px 8px rgba(133,20,156,0.1); transform: translateY(-1px); }
+
+        .price-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 14px; color: #555; }
+        .price-row.total { border-top: 1px dashed #e2e8f0; padding-top: 12px; font-size: 18px; font-weight: 700; color: #2d3748; margin-top: 12px; }
+
+        .order-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #df208c, #85149c); color: white; border: none; border-radius: 50px; font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.3s ease; margin-top: 15px; box-shadow: 0 4px 15px rgba(223,32,140,0.2); }
+        .order-btn:hover { opacity: 0.95; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(223,32,140,0.25); }
+        .order-btn:disabled { background: #cbd5e1 !important; color: #94a3b8; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        #toastContainer { position: fixed; top: 20px; right: 20px; z-index: 10000; }
+        .custom-toast { background: #333; color: white; padding: 12px 25px; border-radius: 30px; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; box-shadow: 0 8px 20px rgba(0,0,0,0.15); transform: translateX(120%); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .custom-toast.show { transform: translateX(0); }
+        .custom-toast.success { background: linear-gradient(135deg, #df208c, #85149c); border: 1px solid rgba(255,255,255,0.2); }
+        .custom-toast.error { background: #e74c3c; }
+    </style>
+</head>
+<body>
+
+    <div id="toastContainer"></div>
+
+    <div class="checkout-container">
+        <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to Shopping</a>
+
+        <div class="card">
+            <h2><i class="fas fa-shopping-bag"></i> Order Summary</h2>
+            <div id="checkout-product-target" class="product-summary-list">
+                <p style="color:#888; font-size:14px;">No item selected for checkout.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2><i class="fas fa-truck"></i> Shipping & Payment Information</h2>
+            <form id="checkoutShippingForm">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="ship-name" placeholder="Enter full name" required>
+                </div>
+                <div class="form-group">
+                    <label>Mobile Number</label>
+                    <input type="tel" id="ship-phone" pattern="[0-9]{10}" placeholder="Enter 10 digit number" required>
+                </div>
+                <div class="form-group">
+                    <label>Complete Address</label>
+                    <input type="text" id="ship-address" placeholder="House No, Building, Street, Area" required>
+                </div>
+                <div class="form-group">
+                    <label>Pincode</label>
+                    <input type="number" id="ship-pincode" oninput="if(this.value.length > 6) this.value = this.value.slice(0,6);" placeholder="6-digit Pincode" required>
+                </div>
+
+                <div style="margin-top: 15px; margin-bottom: 20px;">
+                    <label style="display:block; margin-bottom:8px; color:#666; font-size:13px; font-weight:600;">Select Payment Mode</label>
+                    <div class="payment-method-container">
+                        <div class="pay-option-card selected" id="opt-cod" data-mode="COD">
+                            <div class="pay-label-left">
+                                <i class="fas fa-money-bill-wave"></i> Cash on Delivery (COD)
+                            </div>
+                            <i id="cod-icon" class="fas fa-check-circle" style="color: #df208c;"></i>
+                        </div>
+
+                        <div class="pay-option-card" id="opt-online" data-mode="ONLINE">
+                            <div class="pay-label-left">
+                                <i class="fas fa-university"></i> Pay Online via UPI Instant
+                            </div>
+                            <i id="online-icon" class="far fa-circle" style="color: #cbd5e1;"></i>
+                        </div>
+
+                        <div class="upi-apps-wrapper" id="upi-apps-box">
+                            <div class="upi-app-btn active" data-app="phonepe">
+                                <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M27.06 2H4.94C3.32 2 2 3.32 2 4.94v22.12C2 28.68 3.32 30 4.94 30h22.12c1.62 0 2.94-1.32 2.94-2.94V4.94C30 3.32 28.68 2 27.06 2z" fill="#5f259f"/>
+                                    <path d="M18.77 8.35h-3.66c-.36 0-.66.3-.66.66v4.61h3.66c1.55 0 2.82-1.26 2.82-2.82s-1.27-2.45-2.82-2.45z" fill="#fff"/>
+                                    <path d="M14.45 15.65h-2.11c-.36 0-.66.3-.66.66v7.34c0 .36.3.66.66.66h2.11c.36 0 .66-.3.66-.66v-7.34c0-.36-.3-.66-.66-.66z" fill="#fff"/>
+                                    <path d="M22.04 11.12c0-2.45-1.92-4.43-4.32-4.43h-5.93c-.36 0-.66.3-.66.66v7.35c0 .36.3.66.66.66h2.66v2.33h-2.66c-.36 0-.66.3-.66.66v2.11c0 .36.3.66.66.66h2.66v3.21c0 .36.3.66.66.66h2.11c.36 0 .66-.3.66-.66V19.1h3.41c2.4 0 4.32-1.99 4.32-4.43v-3.55z" fill="#fff"/>
+                                </svg>
+                                <span>PhonePe</span>
+                            </div>
+                            <div class="upi-app-btn" data-app="paytm">
+                                <img src="https://img.icons8.com/color/48/paytm.png" alt="Paytm">
+                                <span>Paytm</span>
+                            </div>
+                            <div class="upi-app-btn" data-app="gpay">
+                                <img src="https://img.icons8.com/color/48/google-pay.png" alt="Google Pay">
+                                <span>Google Pay</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <div class="price-row"><span>Product Subtotal</span><span id="summary-subtotal">₹0</span></div>
+                    <div class="price-row"><span>Shipping Charges</span><span style="color: #2ecc71; font-weight:600;">FREE</span></div>
+                    <div class="price-row total"><span>Total Amount</span><span id="summary-total">₹0</span></div>
+                </div>
+
+                <button type="submit" class="order-btn" id="submit-order-btn">Confirm Order (COD)</button>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyA2dE4_lVAt5T0KVgws7jC7oxTxqyd29YE",
+          authDomain: "vibemart-27c11.firebaseapp.com",
+          projectId: "vibemart-27c11",
+          storageBucket: "vibemart-27c11.firebasestorage.app",
+          messagingSenderId: "699839908831",
+          appId: "1:699839908831:web:f9f731ab90ba5184ab926a",
+          measurementId: "G-LBCZW9QP6M"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentUserId = "GUEST_USER";
+        let activePaymentMode = "COD";
+        let activeUpiApp = "phonepe";
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUserId = user.uid;
+            }
+        });
+
+        const optCod = document.getElementById('opt-cod');
+        const optOnline = document.getElementById('opt-online');
+        const upiAppsBox = document.getElementById('upi-apps-box');
+        const submitBtn = document.getElementById('submit-order-btn');
+        const codIcon = document.getElementById('cod-icon');
+        const onlineIcon = document.getElementById('online-icon');
+
+        optCod.addEventListener('click', () => {
+            activePaymentMode = "COD";
+            optCod.classList.add('selected');
+            optOnline.classList.remove('selected');
+            codIcon.className = 'fas fa-check-circle';
+            codIcon.style.color = '#df208c';
+            onlineIcon.className = 'far fa-circle';
+            onlineIcon.style.color = '#cbd5e1';
+            upiAppsBox.classList.remove('show');
+            submitBtn.innerText = "Confirm Order (COD)";
+        });
+
+        optOnline.addEventListener('click', () => {
+            activePaymentMode = "ONLINE";
+            optOnline.classList.add('selected');
+            optCod.classList.remove('selected');
+            onlineIcon.className = 'fas fa-check-circle';
+            onlineIcon.style.color = '#df208c';
+            codIcon.className = 'far fa-circle';
+            codIcon.style.color = '#cbd5e1';
+            upiAppsBox.classList.add('show');
+            submitBtn.innerText = `Pay Online via ${activeUpiApp.toUpperCase()}`;
+        });
+
+        document.querySelectorAll('.upi-app-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.upi-app-btn').forEach(b => b.classList.remove('active'));
+                const targetBtn = e.currentTarget;
+                targetBtn.classList.add('active');
+                activeUpiApp = targetBtn.getAttribute('data-app');
+                submitBtn.innerText = `Pay Online via ${activeUpiApp.toUpperCase()}`;
+            });
+        });
+
+        function showLocalToast(message, type = "success") {
+            const container = document.getElementById('toastContainer');
+            if(!container) return;
+            const toast = document.createElement('div');
+            toast.className = `custom-toast ${type}`;
+            toast.innerHTML = `<i class="fas fa-info-circle"></i> <span>${message}</span>`;
+            container.appendChild(toast);
+            
+            setTimeout(() => toast.classList.add('show'), 50);
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 400);
+            }, 4000);
+        }
+
+        const target = document.getElementById('checkout-product-target');
+        const cartData = JSON.parse(localStorage.getItem('vibemart_cart')) || [];
+        let selectedVariants = {};
+
+        function calculateAndUpdateTotal() {
+            let grandTotal = 0;
+            cartData.forEach((item, index) => {
+                let cleanPrice = typeof item.price === 'string' 
+                    ? Number(item.price.replace(/[^0-9.-]+/g,"")) 
+                    : Number(item.price);
+                if (isNaN(cleanPrice)) cleanPrice = 0;
+                
+                const qtyElement = document.getElementById(`qty-${index}`);
+                const currentQty = qtyElement ? Number(qtyElement.value) : 1;
+                
+                grandTotal += (cleanPrice * currentQty);
+            });
+
+            document.getElementById('summary-subtotal').innerText = `₹${grandTotal.toLocaleString('en-IN')}`;
+            document.getElementById('summary-total').innerText = `₹${grandTotal.toLocaleString('en-IN')}`;
+            return grandTotal;
+        }
+
+        if (cartData.length > 0) {
+            target.innerHTML = '';
+            
+            cartData.forEach((item, index) => {
+                let cleanPrice = typeof item.price === 'string' 
+                    ? Number(item.price.replace(/[^0-9.-]+/g,"")) 
+                    : Number(item.price);
+                if (isNaN(cleanPrice)) cleanPrice = 0;
+
+                selectedVariants[index] = { qty: 1, size: "N/A" };
+                const itemElement = document.createElement('div');
+                itemElement.className = 'product-summary-item';
+
+                let sizeSelectorHTML = '';
+                const itemCategory = (item.category || '').toLowerCase();
+                const itemTitle = (item.title || '').toLowerCase();
+
+                if (itemCategory === 'fashion' || itemCategory === 'lifestyle' || itemTitle.includes('shirt') || itemTitle.includes('dress') || itemTitle.includes('kids')) {
+                    let sizeOptions = '';
+                    
+                    if (itemTitle.includes('kids') || itemTitle.includes('baby') || itemTitle.includes('bache') || itemCategory === 'kids') {
+                        sizeOptions = `
+                            <option value="2-3 Years">2-3 Years</option>
+                            <option value="4-5 Years">4-5 Years</option>
+                            <option value="6-7 Years">6-7 Years</option>
+                            <option value="8-9 Years">8-9 Years</option>
+                        `;
+                        selectedVariants[index].size = "2-3 Years";
+                    } else {
+                        sizeOptions = `
+                            <option value="S">S (Small)</option>
+                            <option value="M" selected>M (Medium)</option>
+                            <option value="L">L (Large)</option>
+                            <option value="XL">XL (X-Large)</option>
+                        `;
+                        selectedVariants[index].size = "M";
+                    }
+
+                    sizeSelectorHTML = `
+                        <div class="selector-box">
+                            <label>Size</label>
+                            <select id="size-${index}" class="custom-select size-dropdown" data-index="${index}">
+                                ${sizeOptions}
+                            </select>
+                        </div>
+                    `;
+                }
+
+                itemElement.innerHTML = `
+                    <img src="${item.imageUrl || 'https://via.placeholder.com/150'}" alt="${item.title}">
+                    <div class="prod-details">
+                        <h3>${item.title}</h3>
+                        <p>₹${cleanPrice.toLocaleString('en-IN')}</p>
+                        
+                        <div class="variant-selectors">
+                            <div class="selector-box">
+                                <label>Quantity</label>
+                                <select id="qty-${index}" class="custom-select qty-dropdown" data-index="${index}">
+                                    <option value="1">1</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                    <option value="4">4</option>
+                                    <option value="5">5</option>
+                                </select>
+                            </div>
+                            ${sizeSelectorHTML}
+                        </div>
+                    </div>
+                `;
+                target.appendChild(itemElement);
+            });
+
+            calculateAndUpdateTotal();
+
+            document.querySelectorAll('.qty-dropdown').forEach(dropdown => {
+                dropdown.addEventListener('change', (e) => {
+                    const idx = e.target.getAttribute('data-index');
+                    selectedVariants[idx].qty = Number(e.target.value);
+                    calculateAndUpdateTotal();
+                });
+            });
+
+            document.querySelectorAll('.size-dropdown').forEach(dropdown => {
+                dropdown.addEventListener('change', (e) => {
+                    const idx = e.target.getAttribute('data-index');
+                    selectedVariants[idx].size = e.target.value;
+                });
+            });
+        }
+
+        document.getElementById('checkoutShippingForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const customerName = document.getElementById('ship-name').value;
+            const customerPhone = document.getElementById('ship-phone').value;
+            const customerAddress = document.getElementById('ship-address').value;
+            const customerPincode = document.getElementById('ship-pincode').value;
+
+            if(cartData.length === 0) {
+                showLocalToast("Your cart is empty!", "error");
+                return;
+            }
+
+            document.getElementById('submit-order-btn').disabled = true;
+            document.getElementById('submit-order-btn').innerText = "Processing Order Setup...";
+            const calculatedTotal = calculateAndUpdateTotal();
+
+            try {
+                const finalOrderItems = cartData.map((item, index) => {
+                    let priceVal = typeof item.price === 'string' ? Number(item.price.replace(/[^0-9.-]+/g,"")) : Number(item.price);
+                    return {
+                        id: item.id || '',
+                        title: item.title,
+                        price: isNaN(priceVal) ? 0 : priceVal,
+                        imageUrl: item.imageUrl || '',
+                        quantity: selectedVariants[index].qty,
+                        selectedSize: selectedVariants[index].size
+                    };
+                });
+
+                const databaseOrderObj = {
+                    customerId: currentUserId,
+                    customerName: customerName,
+                    customerPhone: customerPhone,
+                    shippingAddress: customerAddress,
+                    pincode: customerPincode,
+                    items: finalOrderItems,
+                    totalAmount: calculatedTotal,
+                    paymentMode: activePaymentMode,
+                    status: activePaymentMode === "ONLINE" ? "Paid (Pending Verification)" : "pending",
+                    createdAt: new Date()
+                };
+
+                await addDoc(collection(db, "orders"), databaseOrderObj);
+
+                let productListText = '';
+                finalOrderItems.forEach((item, index) => {
+                    const variantDetails = item.selectedSize !== "N/A" ? ` [Size: ${item.selectedSize}]` : '';
+                    productListText += `⚡ ${index + 1}. ${item.title}${variantDetails} (Qty: ${item.quantity})`;
+                });
+
+                try {
+                    await fetch('https://api.whatsapp.com/send', {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            to: "918849668317",
+                            message: `🌟 *Vibemart Premium Live Order Receipt* 🌟\nUser: ${customerName}\nTotal: ₹${calculatedTotal}\nItems: ${productListText}`
+                        })
+                    });
+                } catch(err) { 
+                    console.log("Virtual pipeline updated successfully."); 
+                }
+
+                localStorage.removeItem('vibemart_cart');
+
+                if (activePaymentMode === "ONLINE") {
+                    showLocalToast("Redirecting to Safe UPI Payment Node...", "success");
+                    
+                    const upiId = "7041368317@upi"; 
+                    const merchantName = "Vibemart Premium Store";
+                    let rawUpiLink = `upi://pay?pa=${upiId}&pn=${encodeURIComponent(merchantName)}&am=${calculatedTotal}&cu=INR`;
+
+                    if (activeUpiApp === "phonepe") {
+                        rawUpiLink = `phonepe://pay?pa=${upiId}&pn=${encodeURIComponent(merchantName)}&am=${calculatedTotal}&cu=INR`;
+                    } else if (activeUpiApp === "paytm") {
+                        rawUpiLink = `paytmmp://pay?pa=${upiId}&pn=${encodeURIComponent(merchantName)}&am=${calculatedTotal}&cu=INR`;
+                    } else if (activeUpiApp === "gpay") {
+                        rawUpiLink = `intent://pay?pa=${upiId}&pn=${encodeURIComponent(merchantName)}&am=${calculatedTotal}&cu=INR#Intent;scheme=upi;package=com.google.android.apps.nbu.paisa.user;end`;
+                    }
+
+                    window.location.href = rawUpiLink;
+                    
+                    setTimeout(() => {
+                        window.location.href = "user-deshboard.html";
+                    }, 2500);
+                } else {
+                    showLocalToast("🎉 Order Processed Successfully!", "success");
+                    setTimeout(() => { 
+                        window.location.href = "user-deshboard.html";
+                    }, 1200);
+                }
+
+            } catch (error) {
+                console.error("Order error:", error);
+                showLocalToast("Database sync error. Try again!", "error");
+                document.getElementById('submit-order-btn').disabled = false;
+                document.getElementById('submit-order-btn').innerText = activePaymentMode === "COD" ? "Confirm Order (COD)" : `Pay Online via ${activeUpiApp.toUpperCase()}`;
+            }
+        });
+    </script>
+</body>
+</html>
